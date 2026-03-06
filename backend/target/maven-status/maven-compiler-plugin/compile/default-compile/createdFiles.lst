@@ -1,0 +1,5 @@
+com/cgi/restaurant/service/TableService.class
+com/cgi/restaurant/model/Table.class
+com/cgi/restaurant/controller/TableController.class
+com/cgi/restaurant/RestaurantReservationApplication.class
+com/cgi/restaurant/model/ReservationRequest.class

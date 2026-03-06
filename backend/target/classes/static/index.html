@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurant Reservation</title>
+    <style>
+        .table { width: 80px; height: 80px; display: inline-flex; align-items: center; justify-content: center; margin: 5px; font-weight: bold; }
+        .available { background-color: green; color: white; }
+        .reserved { background-color: red; color: white; }
+        .recommended { background-color: yellow; color: black; }
+    </style>
+</head>
+<body>
+<h1>Restaurant Floor Plan</h1>
+<div id="floor"></div>
+
+<h2>Make a reservation</h2>
+<form id="reqForm">
+    People: <input type="number" id="people" value="2" min="1"/><br/>
+    Zone: <select id="zone">
+        <option value="window">Window</option>
+        <option value="center">Center</option>
+        <option value="quiet">Quiet</option>
+        <option value="terrace">Terrace</option>
+    </select><br/>
+    Preference: <input type="text" id="preference"/><br/>
+    <button type="submit">Recommend</button>
+</form>
+
+<script>
+    async function loadTables() {
+        const resp = await fetch('/tables');
+        const tables = await resp.json();
+        const floor = document.getElementById('floor');
+        floor.innerHTML = '';
+        tables.forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'table ' + (t.reserved ? 'reserved' : 'available');
+            div.textContent = 'T' + t.id + '\n(' + t.seats + ')';
+            div.id = 'table-' + t.id;
+            floor.appendChild(div);
+        });
+    }
+
+    document.getElementById('reqForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        // reset any recommended
+        document.querySelectorAll('.recommended').forEach(el => el.classList.remove('recommended'));
+        const people = parseInt(document.getElementById('people').value);
+        const zone = document.getElementById('zone').value;
+        const preference = document.getElementById('preference').value;
+        const resp = await fetch('/recommend', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ people, zone, preference })
+        });
+        if (resp.ok) {
+            const table = await resp.json();
+            const el = document.getElementById('table-' + table.id);
+            if (el) el.classList.add('recommended');
+        } else {
+            alert('No table found');
+        }
+    });
+
+    loadTables();
+    // refresh occasionally
+    setInterval(loadTables, 10000);
+</script>
+</body>
+</html>
